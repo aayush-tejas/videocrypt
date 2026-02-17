@@ -78,7 +78,6 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     flex: 1,
     justifyContent: 'center',
-    gap: 20,
   },
   modeButton: {
     backgroundColor: '#1E293B',
@@ -87,6 +86,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
+    marginBottom: 20,
   },
   masterButton: {
     borderColor: '#4F46E5',
