@@ -1,62 +1,334 @@
+diff --git a/frontend/app/meeting.tsx b/frontend/app/meeting.tsx
+index 1d43f32..c305076 100644
+--- a/frontend/app/meeting.tsx
++++ b/frontend/app/meeting.tsx
+@@ -8,10 +8,9 @@ import {
+   StatusBar,
+   Alert,
+   ActivityIndicator,
+-  Platform,
++  Linking,
+ } from 'react-native';
+ import { useRouter, useLocalSearchParams } from 'expo-router';
+-import { WebView } from 'react-native-webview';
+ import { Ionicons } from '@expo/vector-icons';
+ import { Camera } from 'expo-camera';
+ import { Audio } from 'expo-av';
+@@ -21,12 +20,14 @@ export default function MeetingScreen() {
+   const params = useLocalSearchParams();
+   const { url, mode } = params;
+ 
+-  const [loading, setLoading] = useState(true);
+   const [hasPermissions, setHasPermissions] = useState(false);
+   const [checkingPermissions, setCheckingPermissions] = useState(true);
+ 
+   useEffect(() => {
+-    requestPermissions();
++    const initPermissions = async () => {
++      await requestPermissions();
++    };
++    initPermissions();
+   }, []);
+ 
+   const requestPermissions = async () => {
+@@ -68,33 +69,24 @@ export default function MeetingScreen() {
+     }
+   };
+ 
+-  const handleLoadEnd = () => {
+-    setLoading(false);
+-  };
+-
+-  const handleError = (syntheticEvent: any) => {
+-    const { nativeEvent } = syntheticEvent;
+-    console.error('WebView error:', nativeEvent);
+-    Alert.alert(
+-      'Connection Error',
+-      'Failed to load the meeting. Please check the URL and try again.',
+-      [{ text: 'OK', onPress: () => router.back() }]
+-    );
+-  };
+-
+-  const handleShouldStartLoadWithRequest = (request: any) => {
+-    // Allow all navigation requests
+-    return true;
+-  };
+-
+-  const renderError = (errorName: string) => {
+-    return (
+-      <View style={styles.errorContainer}>
+-        <Ionicons name="alert-circle" size={48} color="#EF4444" />
+-        <Text style={styles.errorTitle}>Connection Error</Text>
+-        <Text style={styles.errorText}>Unable to load meeting. Please try again.</Text>
+-      </View>
+-    );
++  const handleOpenInBrowser = async () => {
++    try {
++      const meetingUrl = String(url);
++      const canOpen = await Linking.canOpenURL(meetingUrl);
++      if (canOpen) {
++        await Linking.openURL(meetingUrl);
++        Alert.alert(
++          'Meeting Opened',
++          'The meeting has been opened in your browser. You can return to this app when done.',
++          [{ text: 'OK' }]
++        );
++      } else {
++        Alert.alert('Error', 'Cannot open this URL');
++      }
++    } catch (error) {
++      console.error('Failed to open meeting URL:', error);
++      Alert.alert('Error', 'Failed to open meeting URL');
++    }
+   };
+ 
+   const handleExit = () => {
+@@ -134,7 +126,7 @@ export default function MeetingScreen() {
+         <TouchableOpacity style={styles.retryButton} onPress={requestPermissions}>
+           <Text style={styles.retryButtonText}>Grant Permissions</Text>
+         </TouchableOpacity>
+-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
++        <TouchableOpacity style={styles.backButtonStyle} onPress={() => router.back()}>
+           <Text style={styles.backButtonText}>Go Back</Text>
+         </TouchableOpacity>
+       </SafeAreaView>
+@@ -164,29 +156,35 @@ export default function MeetingScreen() {
+         </TouchableOpacity>
+       </View>
+ 
+-      {/* WebView */}
+-      <View style={styles.webViewContainer}>
+-        {loading && (
+-          <View style={styles.loadingOverlay}>
+-            <ActivityIndicator size="large" color="#4F46E5" />
+-            <Text style={styles.loadingText}>Loading meeting...</Text>
+-          </View>
+-        )}
+-        <WebView
+-          source={{ uri: url as string }}
+-          style={styles.webView}
+-          onLoadEnd={handleLoadEnd}
+-          onError={handleError}
+-          onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+-          renderError={renderError}
+-          mediaPlaybackRequiresUserAction={false}
+-          allowsInlineMediaPlayback={true}
+-          javaScriptEnabled={true}
+-          domStorageEnabled={true}
+-          startInLoadingState={false}
+-          allowsFullscreenVideo={true}
+-          originWhitelist={['*']}
+-        />
++      {/* Content */}
++      <View style={styles.content}>
++        <View style={styles.iconContainer}>
++          <Ionicons name="videocam" size={80} color="#4F46E5" />
++        </View>
++        
++        <Text style={styles.title}>Ready to Join Meeting</Text>
++        <Text style={styles.subtitle}>
++          Tap the button below to open your meeting in the browser
++        </Text>
++
++        <View style={styles.urlContainer}>
++          <Ionicons name="link" size={20} color="#64748B" />
++          <Text style={styles.urlText} numberOfLines={2}>
++            {url}
++          </Text>
++        </View>
++
++        <TouchableOpacity style={styles.openButton} onPress={handleOpenInBrowser}>
++          <Ionicons name="open" size={24} color="#fff" />
++          <Text style={styles.openButtonText}>Open Meeting in Browser</Text>
++        </TouchableOpacity>
++
++        <View style={styles.infoBox}>
++          <Ionicons name="information-circle" size={20} color="#64748B" />
++          <Text style={styles.infoText}>
++            Note: For the best experience with video meetings, we&apos;ll open the meeting in your device&apos;s browser where camera and microphone work properly.
++          </Text>
++        </View>
+       </View>
+     </SafeAreaView>
+   );
+@@ -195,7 +193,7 @@ export default function MeetingScreen() {
+ const styles = StyleSheet.create({
+   container: {
+     flex: 1,
+-    backgroundColor: '#000',
++    backgroundColor: '#0F172A',
+   },
+   loadingContainer: {
+     flex: 1,
+@@ -243,30 +241,79 @@ const styles = StyleSheet.create({
+     alignItems: 'center',
+     justifyContent: 'center',
+   },
+-  webViewContainer: {
+-    flex: 1,
+-  },
+-  webView: {
++  content: {
+     flex: 1,
+-    backgroundColor: '#000',
++    paddingHorizontal: 24,
++    justifyContent: 'center',
++    alignItems: 'center',
+   },
+-  loadingOverlay: {
+-    position: 'absolute',
+-    top: 0,
+-    left: 0,
+-    right: 0,
+-    bottom: 0,
+-    backgroundColor: '#0F172A',
++  iconContainer: {
++    width: 120,
++    height: 120,
++    borderRadius: 60,
++    backgroundColor: '#1E293B',
+     alignItems: 'center',
+     justifyContent: 'center',
+-    zIndex: 1,
++    marginBottom: 32,
+   },
+-  errorContainer: {
++  title: {
++    fontSize: 28,
++    fontWeight: 'bold',
++    color: '#fff',
++    marginBottom: 12,
++    textAlign: 'center',
++  },
++  subtitle: {
++    fontSize: 14,
++    color: '#94A3B8',
++    textAlign: 'center',
++    marginBottom: 32,
++    paddingHorizontal: 16,
++  },
++  urlContainer: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    backgroundColor: '#1E293B',
++    borderRadius: 12,
++    padding: 16,
++    marginBottom: 24,
++    gap: 12,
++    width: '100%',
++  },
++  urlText: {
+     flex: 1,
+-    backgroundColor: '#0F172A',
++    fontSize: 12,
++    color: '#94A3B8',
++  },
++  openButton: {
++    flexDirection: 'row',
++    backgroundColor: '#4F46E5',
++    borderRadius: 12,
++    padding: 18,
+     alignItems: 'center',
+     justifyContent: 'center',
+-    paddingHorizontal: 32,
++    gap: 12,
++    width: '100%',
++    marginBottom: 24,
++  },
++  openButtonText: {
++    fontSize: 18,
++    fontWeight: '700',
++    color: '#fff',
++  },
++  infoBox: {
++    flexDirection: 'row',
++    alignItems: 'flex-start',
++    backgroundColor: '#1E293B',
++    borderRadius: 12,
++    padding: 16,
++    gap: 12,
++  },
++  infoText: {
++    flex: 1,
++    fontSize: 12,
++    color: '#94A3B8',
++    lineHeight: 18,
+   },
+   loadingText: {
+     fontSize: 16,
+@@ -298,7 +345,7 @@ const styles = StyleSheet.create({
+     fontWeight: '700',
+     color: '#fff',
+   },
+-  backButton: {
++  backButtonStyle: {
+     marginTop: 16,
+     paddingVertical: 12,
+   },
 diff --git a/model.patch b/model.patch
-index 44cf0ea..e69de29 100644
+index 3122e69..0b847e9 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,57 +0,0 @@
--diff --git a/frontend/app/meeting.tsx b/frontend/app/meeting.tsx
--index 79dec86..c33134a 100644
----- a/frontend/app/meeting.tsx
--+++ b/frontend/app/meeting.tsx
--@@ -164,13 +164,11 @@ export default function MeetingScreen() {
--           onError={handleError}
--           mediaPlaybackRequiresUserAction={false}
--           allowsInlineMediaPlayback={true}
---          mediaCapturePermissionGrantType="grant"
--           javaScriptEnabled={true}
--           domStorageEnabled={true}
--           startInLoadingState={false}
--           mixedContentMode="always"
---          thirdPartyCookiesEnabled={true}
---          sharedCookiesEnabled={true}
--+          allowsFullscreenVideo={true}
--         />
--       </View>
--     </SafeAreaView>
+@@ -1,62 +0,0 @@
 -diff --git a/model.patch b/model.patch
--index bd6c6df..e69de29 100644
+-index 44cf0ea..e69de29 100644
 ---- a/model.patch
 -+++ b/model.patch
--@@ -1,33 +0,0 @@
---diff --git a/test_result.md b/test_result.md
---index b30c354..d95964f 100644
------ a/test_result.md
---+++ b/test_result.md
---@@ -116,6 +116,9 @@ backend:
---       - working: true
---         agent: "main"
---         comment: "Basic server running, no backend features needed for this app"
---+      - working: true
---+        agent: "testing"
---+        comment: "✅ Backend API fully tested and verified working. All endpoints (/, /api/status GET/POST) responding correctly. CORS configured properly for mobile app. MongoDB connection and data persistence working. Created comprehensive backend_test.py for future testing."
--- 
--- frontend:
---   - task: "Home screen with Master/User mode selection"
---@@ -181,7 +184,7 @@ frontend:
--- metadata:
---   created_by: "main_agent"
---   version: "1.0"
----  test_sequence: 0
---+  test_sequence: 1
---   run_ui: true
--- 
--- test_plan:
---@@ -197,4 +200,6 @@ test_plan:
--- 
--- agent_communication:
---   - agent: "main"
----    message: "Initial implementation complete. Created mobile app with: 1) Home screen with mode selection 2) Master URL input 3) User URL input 4) WebView meeting screen with camera/mic permissions 5) Navigation. All screens use React Native components. Sample URLs are pre-filled. Please test all navigation flows and permission handling. Test URLs: Master: https://www.videocrypt.com/website/IvsDemo/master_login?accessToken=YbYaQ2PU9VlGlWsmJiutDLjr7 User: https://www.videocrypt.com/website/IvsDemo/user_login?accessToken=GMH1mRaIl1YNAjGp2U5g45yTI"
---\ No newline at end of file
---+    message: "Initial implementation complete. Created mobile app with: 1) Home screen with mode selection 2) Master URL input 3) User URL input 4) WebView meeting screen with camera/mic permissions 5) Navigation. All screens use React Native components. Sample URLs are pre-filled. Please test all navigation flows and permission handling. Test URLs: Master: https://www.videocrypt.com/website/IvsDemo/master_login?accessToken=YbYaQ2PU9VlGlWsmJiutDLjr7 User: https://www.videocrypt.com/website/IvsDemo/user_login?accessToken=GMH1mRaIl1YNAjGp2U5g45yTI"
---+  - agent: "testing"
---+    message: "✅ BACKEND TESTING COMPLETE: All backend APIs tested and working perfectly. Created comprehensive backend_test.py with full API verification. ❌ FRONTEND TESTING LIMITATION: Cannot test mobile app UI components, navigation flows, WebView functionality, or camera/microphone permissions due to system limitations. This is a mobile Expo app that requires device-specific testing. The 5 frontend tasks (home screen, master/user input screens, meeting WebView, navigation) need manual testing on actual mobile devices or simulators. Backend is ready to support the mobile app."
---\ No newline at end of file
+-@@ -1,57 +0,0 @@
+--diff --git a/frontend/app/meeting.tsx b/frontend/app/meeting.tsx
+--index 79dec86..c33134a 100644
+----- a/frontend/app/meeting.tsx
+--+++ b/frontend/app/meeting.tsx
+--@@ -164,13 +164,11 @@ export default function MeetingScreen() {
+--           onError={handleError}
+--           mediaPlaybackRequiresUserAction={false}
+--           allowsInlineMediaPlayback={true}
+---          mediaCapturePermissionGrantType="grant"
+--           javaScriptEnabled={true}
+--           domStorageEnabled={true}
+--           startInLoadingState={false}
+--           mixedContentMode="always"
+---          thirdPartyCookiesEnabled={true}
+---          sharedCookiesEnabled={true}
+--+          allowsFullscreenVideo={true}
+--         />
+--       </View>
+--     </SafeAreaView>
+--diff --git a/model.patch b/model.patch
+--index bd6c6df..e69de29 100644
+----- a/model.patch
+--+++ b/model.patch
+--@@ -1,33 +0,0 @@
+---diff --git a/test_result.md b/test_result.md
+---index b30c354..d95964f 100644
+------ a/test_result.md
+---+++ b/test_result.md
+---@@ -116,6 +116,9 @@ backend:
+---       - working: true
+---         agent: "main"
+---         comment: "Basic server running, no backend features needed for this app"
+---+      - working: true
+---+        agent: "testing"
+---+        comment: "✅ Backend API fully tested and verified working. All endpoints (/, /api/status GET/POST) responding correctly. CORS configured properly for mobile app. MongoDB connection and data persistence working. Created comprehensive backend_test.py for future testing."
+--- 
+--- frontend:
+---   - task: "Home screen with Master/User mode selection"
+---@@ -181,7 +184,7 @@ frontend:
+--- metadata:
+---   created_by: "main_agent"
+---   version: "1.0"
+----  test_sequence: 0
+---+  test_sequence: 1
+---   run_ui: true
+--- 
+--- test_plan:
+---@@ -197,4 +200,6 @@ test_plan:
+--- 
+--- agent_communication:
+---   - agent: "main"
+----    message: "Initial implementation complete. Created mobile app with: 1) Home screen with mode selection 2) Master URL input 3) User URL input 4) WebView meeting screen with camera/mic permissions 5) Navigation. All screens use React Native components. Sample URLs are pre-filled. Please test all navigation flows and permission handling. Test URLs: Master: https://www.videocrypt.com/website/IvsDemo/master_login?accessToken=YbYaQ2PU9VlGlWsmJiutDLjr7 User: https://www.videocrypt.com/website/IvsDemo/user_login?accessToken=GMH1mRaIl1YNAjGp2U5g45yTI"
+---\ No newline at end of file
+---+    message: "Initial implementation complete. Created mobile app with: 1) Home screen with mode selection 2) Master URL input 3) User URL input 4) WebView meeting screen with camera/mic permissions 5) Navigation. All screens use React Native components. Sample URLs are pre-filled. Please test all navigation flows and permission handling. Test URLs: Master: https://www.videocrypt.com/website/IvsDemo/master_login?accessToken=YbYaQ2PU9VlGlWsmJiutDLjr7 User: https://www.videocrypt.com/website/IvsDemo/user_login?accessToken=GMH1mRaIl1YNAjGp2U5g45yTI"
+---+  - agent: "testing"
+---+    message: "✅ BACKEND TESTING COMPLETE: All backend APIs tested and working perfectly. Created comprehensive backend_test.py with full API verification. ❌ FRONTEND TESTING LIMITATION: Cannot test mobile app UI components, navigation flows, WebView functionality, or camera/microphone permissions due to system limitations. This is a mobile Expo app that requires device-specific testing. The 5 frontend tasks (home screen, master/user input screens, meeting WebView, navigation) need manual testing on actual mobile devices or simulators. Backend is ready to support the mobile app."
+---\ No newline at end of file
