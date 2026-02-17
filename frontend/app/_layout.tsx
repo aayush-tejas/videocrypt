@@ -1,16 +1,5 @@
-import { Stack } from 'expo-router';
+import { Slot } from 'expo-router';
 
 export default function Layout() {
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      <Stack.Screen name="index" />
-      <Stack.Screen name="master" />
-      <Stack.Screen name="user" />
-      <Stack.Screen name="meeting" />
-    </Stack>
-  );
+  return <Slot />;
 }
