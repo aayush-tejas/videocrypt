@@ -220,7 +220,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
     alignSelf: 'flex-start',
-    gap: 6,
   },
   masterBadge: {
     backgroundColor: '#4F46E5',
@@ -232,6 +231,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#fff',
+    marginLeft: 6,
   },
   exitButton: {
     width: 40,
