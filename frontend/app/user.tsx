@@ -170,7 +170,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 12,
     paddingVertical: 8,
-    gap: 8,
   },
   sampleButtonText: {
     fontSize: 14,
@@ -185,7 +184,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 24,
-    gap: 8,
   },
   joinButtonDisabled: {
     backgroundColor: '#334155',
@@ -202,7 +200,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E293B',
     borderRadius: 12,
     padding: 16,
-    gap: 12,
   },
   infoText: {
     flex: 1,
