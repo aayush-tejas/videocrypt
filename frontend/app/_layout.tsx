@@ -5,7 +5,6 @@ export default function Layout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#0F172A' },
         animation: 'slide_from_right',
       }}
     >
