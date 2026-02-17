@@ -277,13 +277,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 24,
-    gap: 12,
     width: '100%',
   },
   urlText: {
     flex: 1,
     fontSize: 12,
     color: '#94A3B8',
+    marginLeft: 12,
   },
   openButton: {
     flexDirection: 'row',
@@ -292,7 +292,6 @@ const styles = StyleSheet.create({
     padding: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
     width: '100%',
     marginBottom: 24,
   },
@@ -300,6 +299,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: '#fff',
+    marginLeft: 12,
   },
   infoBox: {
     flexDirection: 'row',
@@ -307,13 +307,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E293B',
     borderRadius: 12,
     padding: 16,
-    gap: 12,
   },
   infoText: {
     flex: 1,
     fontSize: 12,
     color: '#94A3B8',
     lineHeight: 18,
+    marginLeft: 12,
   },
   loadingText: {
     fontSize: 16,
