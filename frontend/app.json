@@ -42,22 +42,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#000"
         }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Join video meetings with camera"
-        }
-      ],
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Join meetings with audio"
-        }
       ]
-    ],
-    "experiments": {
-      "typedRoutes": true
-    }
+    ]
   }
 }
