@@ -164,13 +164,11 @@ export default function MeetingScreen() {
           onError={handleError}
           mediaPlaybackRequiresUserAction={false}
           allowsInlineMediaPlayback={true}
-          mediaCapturePermissionGrantType="grant"
           javaScriptEnabled={true}
           domStorageEnabled={true}
           startInLoadingState={false}
           mixedContentMode="always"
-          thirdPartyCookiesEnabled={true}
-          sharedCookiesEnabled={true}
+          allowsFullscreenVideo={true}
         />
       </View>
     </SafeAreaView>
