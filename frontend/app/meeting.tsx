@@ -177,13 +177,15 @@ export default function MeetingScreen() {
           style={styles.webView}
           onLoadEnd={handleLoadEnd}
           onError={handleError}
+          onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+          renderError={renderError}
           mediaPlaybackRequiresUserAction={false}
           allowsInlineMediaPlayback={true}
           javaScriptEnabled={true}
           domStorageEnabled={true}
           startInLoadingState={false}
-          mixedContentMode="always"
           allowsFullscreenVideo={true}
+          originWhitelist={['*']}
         />
       </View>
     </SafeAreaView>
