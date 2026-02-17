@@ -84,6 +84,7 @@ export default function MeetingScreen() {
         Alert.alert('Error', 'Cannot open this URL');
       }
     } catch (error) {
+      console.error('Failed to open meeting URL:', error);
       Alert.alert('Error', 'Failed to open meeting URL');
     }
   };
