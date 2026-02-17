@@ -8,10 +8,9 @@ import {
   StatusBar,
   Alert,
   ActivityIndicator,
-  Platform,
+  Linking,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { Camera } from 'expo-camera';
 import { Audio } from 'expo-av';
@@ -21,7 +20,6 @@ export default function MeetingScreen() {
   const params = useLocalSearchParams();
   const { url, mode } = params;
 
-  const [loading, setLoading] = useState(true);
   const [hasPermissions, setHasPermissions] = useState(false);
   const [checkingPermissions, setCheckingPermissions] = useState(true);
 
@@ -68,33 +66,22 @@ export default function MeetingScreen() {
     }
   };
 
-  const handleLoadEnd = () => {
-    setLoading(false);
-  };
-
-  const handleError = (syntheticEvent: any) => {
-    const { nativeEvent } = syntheticEvent;
-    console.error('WebView error:', nativeEvent);
-    Alert.alert(
-      'Connection Error',
-      'Failed to load the meeting. Please check the URL and try again.',
-      [{ text: 'OK', onPress: () => router.back() }]
-    );
-  };
-
-  const handleShouldStartLoadWithRequest = (request: any) => {
-    // Allow all navigation requests
-    return true;
-  };
-
-  const renderError = (errorName: string) => {
-    return (
-      <View style={styles.errorContainer}>
-        <Ionicons name="alert-circle" size={48} color="#EF4444" />
-        <Text style={styles.errorTitle}>Connection Error</Text>
-        <Text style={styles.errorText}>Unable to load meeting. Please try again.</Text>
-      </View>
-    );
+  const handleOpenInBrowser = async () => {
+    try {
+      const canOpen = await Linking.canOpenURL(url as string);
+      if (canOpen) {
+        await Linking.openURL(url as string);
+        Alert.alert(
+          'Meeting Opened',
+          'The meeting has been opened in your browser. You can return to this app when done.',
+          [{ text: 'OK' }]
+        );
+      } else {
+        Alert.alert('Error', 'Cannot open this URL');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to open meeting URL');
+    }
   };
 
   const handleExit = () => {
@@ -134,7 +121,7 @@ export default function MeetingScreen() {
         <TouchableOpacity style={styles.retryButton} onPress={requestPermissions}>
           <Text style={styles.retryButtonText}>Grant Permissions</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backButtonStyle} onPress={() => router.back()}>
           <Text style={styles.backButtonText}>Go Back</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -164,29 +151,35 @@ export default function MeetingScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* WebView */}
-      <View style={styles.webViewContainer}>
-        {loading && (
-          <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="#4F46E5" />
-            <Text style={styles.loadingText}>Loading meeting...</Text>
-          </View>
-        )}
-        <WebView
-          source={{ uri: url as string }}
-          style={styles.webView}
-          onLoadEnd={handleLoadEnd}
-          onError={handleError}
-          onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
-          renderError={renderError}
-          mediaPlaybackRequiresUserAction={false}
-          allowsInlineMediaPlayback={true}
-          javaScriptEnabled={true}
-          domStorageEnabled={true}
-          startInLoadingState={false}
-          allowsFullscreenVideo={true}
-          originWhitelist={['*']}
-        />
+      {/* Content */}
+      <View style={styles.content}>
+        <View style={styles.iconContainer}>
+          <Ionicons name="videocam" size={80} color="#4F46E5" />
+        </View>
+        
+        <Text style={styles.title}>Ready to Join Meeting</Text>
+        <Text style={styles.subtitle}>
+          Tap the button below to open your meeting in the browser
+        </Text>
+
+        <View style={styles.urlContainer}>
+          <Ionicons name="link" size={20} color="#64748B" />
+          <Text style={styles.urlText} numberOfLines={2}>
+            {url}
+          </Text>
+        </View>
+
+        <TouchableOpacity style={styles.openButton} onPress={handleOpenInBrowser}>
+          <Ionicons name="open" size={24} color="#fff" />
+          <Text style={styles.openButtonText}>Open Meeting in Browser</Text>
+        </TouchableOpacity>
+
+        <View style={styles.infoBox}>
+          <Ionicons name="information-circle" size={20} color="#64748B" />
+          <Text style={styles.infoText}>
+            Note: For the best experience with video meetings, we'll open the meeting in your device's browser where camera and microphone work properly.
+          </Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -195,7 +188,7 @@ export default function MeetingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#0F172A',
   },
   loadingContainer: {
     flex: 1,
@@ -243,30 +236,79 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  webViewContainer: {
+  content: {
     flex: 1,
+    paddingHorizontal: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  webView: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
-  loadingOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: '#0F172A',
+  iconContainer: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#1E293B',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1,
+    marginBottom: 32,
   },
-  errorContainer: {
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#94A3B8',
+    textAlign: 'center',
+    marginBottom: 32,
+    paddingHorizontal: 16,
+  },
+  urlContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    gap: 12,
+    width: '100%',
+  },
+  urlText: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    fontSize: 12,
+    color: '#94A3B8',
+  },
+  openButton: {
+    flexDirection: 'row',
+    backgroundColor: '#4F46E5',
+    borderRadius: 12,
+    padding: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
+    gap: 12,
+    width: '100%',
+    marginBottom: 24,
+  },
+  openButtonText: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#fff',
+  },
+  infoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+  },
+  infoText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#94A3B8',
+    lineHeight: 18,
   },
   loadingText: {
     fontSize: 16,
@@ -298,7 +340,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#fff',
   },
-  backButton: {
+  backButtonStyle: {
     marginTop: 16,
     paddingVertical: 12,
   },
