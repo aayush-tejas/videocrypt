@@ -24,7 +24,10 @@ export default function MeetingScreen() {
   const [checkingPermissions, setCheckingPermissions] = useState(true);
 
   useEffect(() => {
-    requestPermissions();
+    const initPermissions = async () => {
+      await requestPermissions();
+    };
+    initPermissions();
   }, []);
 
   const requestPermissions = async () => {
