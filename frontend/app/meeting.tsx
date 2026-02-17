@@ -181,7 +181,7 @@ export default function MeetingScreen() {
         <View style={styles.infoBox}>
           <Ionicons name="information-circle" size={20} color="#64748B" />
           <Text style={styles.infoText}>
-            Note: For the best experience with video meetings, we'll open the meeting in your device's browser where camera and microphone work properly.
+            Note: For the best experience with video meetings, we&apos;ll open the meeting in your device&apos;s browser where camera and microphone work properly.
           </Text>
         </View>
       </View>
