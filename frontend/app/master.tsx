@@ -170,7 +170,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 12,
     paddingVertical: 8,
-    gap: 8,
   },
   sampleButtonText: {
     fontSize: 14,
