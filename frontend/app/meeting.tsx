@@ -82,6 +82,21 @@ export default function MeetingScreen() {
     );
   };
 
+  const handleShouldStartLoadWithRequest = (request: any) => {
+    // Allow all navigation requests
+    return true;
+  };
+
+  const renderError = (errorName: string) => {
+    return (
+      <View style={styles.errorContainer}>
+        <Ionicons name="alert-circle" size={48} color="#EF4444" />
+        <Text style={styles.errorTitle}>Connection Error</Text>
+        <Text style={styles.errorText}>Unable to load meeting. Please try again.</Text>
+      </View>
+    );
+  };
+
   const handleExit = () => {
     Alert.alert(
       'Leave Meeting',
