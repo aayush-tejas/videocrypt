@@ -68,9 +68,10 @@ export default function MeetingScreen() {
 
   const handleOpenInBrowser = async () => {
     try {
-      const canOpen = await Linking.canOpenURL(url as string);
+      const meetingUrl = String(url);
+      const canOpen = await Linking.canOpenURL(meetingUrl);
       if (canOpen) {
-        await Linking.openURL(url as string);
+        await Linking.openURL(meetingUrl);
         Alert.alert(
           'Meeting Opened',
           'The meeting has been opened in your browser. You can return to this app when done.',
